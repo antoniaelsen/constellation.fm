@@ -7,13 +7,15 @@
 	import type { ETrackMetadata } from '$lib/types/music';
 	import Nameplate from '../Nameplate.svelte';
 
+	const DEFAULT_POSITION: [number, number, number] = [0, 0, 0];
+
 	interface Props {
 		activeColor?: string;
 		color?: string;
-		key: string;
 		index: number;
 		isActive?: boolean;
 		isSelected?: boolean;
+		key: string;
 		metadata?: ETrackMetadata;
 		scale?: number;
 		showNameplate?: boolean;
@@ -30,7 +32,7 @@
 		activeColor = 'cyan',
 		color = 'white',
 		key,
-		position,
+		position = DEFAULT_POSITION,
 		scale = 1,
 		showNameplate = $bindable(true),
 		isActive = $bindable(false),

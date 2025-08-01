@@ -3,10 +3,10 @@
 	import { forceSimulation, forceLink, forceManyBody, forceCenter } from 'd3-force-3d';
 	import * as THREE from 'three';
 
+	import { starKey } from '$lib/client/api/constellations';
 	import type { Constellation, Edge as IEdge, Star as IStar } from '$lib/types/constellations';
 	import type { Star as StarType } from '$lib/types/constellations';
 	import Star from './Star.svelte';
-	import { starKey } from '$lib/client/api/constellations';
 
 	const SCALE_STAR = 5;
 	const SCALE_LINK = 0.5;

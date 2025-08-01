@@ -7,7 +7,7 @@ import {
 import { apiFetch } from './fetch';
 
 export const starKey = (star: Star) => {
-	return `star-${star.provider}:${star.providerTrackId}:${star.providerTimestamp}`;
+	return `star-${star.provider}:${star.providerTrackId}:${new Date(star.providerTimestamp).toISOString()}`;
 };
 
 const getConstellation = async (constellationId: string): Promise<Constellation> => {

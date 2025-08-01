@@ -7,7 +7,7 @@
 	import PlayerBar, { type Props } from '$lib/client/components/player/PlayerBar.svelte';
 	import VolumeControl from '$lib/client/components/VolumeControl.svelte';
 	import { Provider, TrackLoop, TrackOrder } from '$lib/types/music';
-	import { MOCK_DEVICES } from './mocks/devices';
+	import { MOCK_DEVICES } from '../mocks/devices';
 
 	const mockTracks = [
 		{

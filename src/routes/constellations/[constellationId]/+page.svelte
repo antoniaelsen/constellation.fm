@@ -12,7 +12,7 @@
 	import { cameraStore } from '$lib/client/stores/camera';
 
 	const req = $derived(
-		useConstellation($page.params.constellationId, { retry: false, refetchOnWindowFocus: false })
+		useConstellation($page.params.constellationId!, { retry: false, refetchOnWindowFocus: false })
 	);
 
 	const mPlay = usePlaybackStart();
