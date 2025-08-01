@@ -1,0 +1,10 @@
+{
+	"name": "devcontainer",
+	"dockerComposeFile": "../docker-compose.yml",
+	"service": "app",
+	"workspaceFolder": "/workspace",
+	"shutdownAction": "stopCompose",
+	"forwardPorts": [5173, 6006, 5432],
+	"postCreateCommand": "npm install",
+	"remoteUser": "node"
+}
