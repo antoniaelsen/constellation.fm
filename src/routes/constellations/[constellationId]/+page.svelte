@@ -4,7 +4,7 @@
 	import { untrack } from 'svelte';
 
 	import { page } from '$app/stores';
-	import { starKey, useConstellation } from '$lib/client/api/constellations';
+	import { starKey, useConstellation, useAddEdge, useRemoveEdge } from '$lib/client/api/constellations';
 	import { usePlaybackStart } from '$lib/client/api/spotify';
 	import Constellation from '$lib/client/components/constellations/Constellation.svelte';
 	import { playerState } from '$lib/client/stores/player';
@@ -16,6 +16,8 @@
 	);
 
 	const mPlay = usePlaybackStart();
+	const mAddEdge = $derived(useAddEdge($page.params.constellationId!));
+	const mRemoveEdge = $derived(useRemoveEdge($page.params.constellationId!));
 
 	const setControlsTarget = (position: THREE.Vector3) => {
 		const target = new THREE.Vector3(position.x, position.y, position.z);
@@ -121,9 +123,22 @@
 		}
 	};
 
-	const onEdgeRemove = (edge: Edge) => {
-		console.log('Removing edge:', edge);
-		// TODO: Implement edge removal API call
+	const onEdgeAdd = async (sourceId: string, targetId: string) => {
+		try {
+			await $mAddEdge.mutateAsync({ sourceId, targetId });
+			// Clear selection after successful edge creation
+			selectedNodeIds = [];
+		} catch (error) {
+			console.error('Failed to add edge:', error);
+		}
+	};
+
+	const onEdgeRemove = async (edge: Edge) => {
+		try {
+			await $mRemoveEdge.mutateAsync(edge.id);
+		} catch (error) {
+			console.error('Failed to remove edge:', error);
+		}
 	};
 
 	const { scene } = useThrelte();
@@ -148,6 +163,7 @@
 		showNameplates={true}
 		{onStarButtonClick}
 		{onStarClick}
+		{onEdgeAdd}
 		{onEdgeRemove}
 	/>
 {/if}

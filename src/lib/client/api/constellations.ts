@@ -1,6 +1,8 @@
-import type { Constellation, Star } from '$lib/types/constellations';
+import type { Constellation, Star, Edge } from '$lib/types/constellations';
 import {
 	useQuery,
+	useMutation,
+	useQueryClient,
 	type UseQueryOptions,
 	type UseQueryStoreResult
 } from '@sveltestack/svelte-query';
@@ -25,6 +27,24 @@ const getConstellations = async (options?: {
 	const query = params.toString();
 	const url = `/api/constellations${query ? `?${query}` : ''}`;
 	return apiFetch(url).then((res) => res.json());
+};
+
+const addEdge = async (constellationId: string, sourceId: string, targetId: string): Promise<Edge> => {
+	const url = `/api/constellations/${constellationId}/edges`;
+	return apiFetch(url, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ sourceId, targetId })
+	}).then((res) => res.json());
+};
+
+const removeEdge = async (constellationId: string, edgeId: string): Promise<void> => {
+	const url = `/api/constellations/${constellationId}/edges`;
+	return apiFetch(url, {
+		method: 'DELETE',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ id: edgeId })
+	}).then((res) => res.json());
 };
 
 export const useConstellation = (
@@ -56,5 +76,46 @@ export const useAllConstellations = (
 			return await getConstellations();
 		},
 		opts
+	);
+};
+
+export const useAddEdge = (constellationId: string) => {
+	const queryClient = useQueryClient();
+	
+	return useMutation(
+		({ sourceId, targetId }: { sourceId: string; targetId: string }) =>
+			addEdge(constellationId, sourceId, targetId),
+		{
+			onSuccess: (newEdge) => {
+				// Optimistically update the constellation cache
+				queryClient.setQueryData(['constellation', constellationId], (oldData: Constellation | undefined): Constellation | undefined => {
+					if (!oldData) return oldData;
+					return {
+						...oldData,
+						edges: [...oldData.edges, newEdge]
+					};
+				});
+			}
+		}
+	);
+};
+
+export const useRemoveEdge = (constellationId: string) => {
+	const queryClient = useQueryClient();
+	
+	return useMutation(
+		(edgeId: string) => removeEdge(constellationId, edgeId),
+		{
+			onSuccess: (_, edgeId) => {
+				// Optimistically update the constellation cache
+				queryClient.setQueryData(['constellation', constellationId], (oldData: Constellation | undefined): Constellation | undefined => {
+					if (!oldData) return oldData;
+					return {
+						...oldData,
+						edges: oldData.edges.filter(edge => edge.id !== edgeId)
+					};
+				});
+			}
+		}
 	);
 };

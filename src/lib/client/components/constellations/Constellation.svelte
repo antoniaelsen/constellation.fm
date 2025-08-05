@@ -9,6 +9,7 @@
 		showNameplates: boolean;
 		onStarButtonClick?: (star: Star) => void;
 		onStarClick?: (star: Star, event: IntersectionEvent) => void;
+		onEdgeAdd?: (sourceId: string, targetId: string) => void;
 		onEdgeRemove?: (edge: Edge) => void;
 	}
 
@@ -19,6 +20,7 @@
 		showNameplates,
 		onStarButtonClick,
 		onStarClick,
+		onEdgeAdd,
 		onEdgeRemove
 	}: Props = $props();
 </script>
@@ -30,5 +32,6 @@
 	{showNameplates}
 	{onStarButtonClick}
 	{onStarClick}
+	{onEdgeAdd}
 	{onEdgeRemove}
 />

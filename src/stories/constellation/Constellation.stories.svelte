@@ -4,6 +4,7 @@
 	import Constellation from '$lib/client/components/constellations/Constellation.svelte';
 	import SceneDecorator from '../decorators/SceneDecorator.svelte';
 	import { CONSTELLATIONS } from '../mocks/constellations';
+	import type { Constellation as ConstellationType } from '$lib/types/constellations';
 
 	const { Story } = defineMeta({
 		title: 'constellations/Constellation',
@@ -28,6 +29,7 @@
 		selectedNodeIds: [],
 		onStarClick: fn(),
 		onStarButtonClick: fn(),
+		onEdgeAdd: fn(),
 		onEdgeRemove: fn()
 	}}
 >
@@ -44,9 +46,42 @@
 				if (args.selectedNodeIds.includes(star.id)) {
 					args.selectedNodeIds = args.selectedNodeIds.filter((id) => id !== star.id);
 				} else {
-					args.selectedNodeIds.push(star.id);
+					if (args.selectedNodeIds.length >= 2) {
+						args.selectedNodeIds = [args.selectedNodeIds[1], star.id];
+					} else {
+						args.selectedNodeIds.push(star.id);
+					}
 				}
 				args.onStarClick?.(star, e);
+			}}
+			onStarButtonClick={args.onStarButtonClick}
+			onEdgeAdd={(sourceId, targetId) => {
+				// Check if edge already exists
+				const edgeExists = args.constellation.edges.some(
+					edge => edge.sourceId === sourceId && edge.targetId === targetId
+				);
+				if (!edgeExists) {
+					// Create new edge with mock ID
+					const newEdge = {
+						id: crypto.randomUUID(),
+						sourceId,
+						targetId
+					};
+					args.constellation = {
+						...args.constellation,
+						edges: [...args.constellation.edges, newEdge]
+					};
+					// Clear selection
+					args.selectedNodeIds = [];
+				}
+				args.onEdgeAdd?.(sourceId, targetId);
+			}}
+			onEdgeRemove={(edge) => {
+				args.constellation = {
+					...args.constellation,
+					edges: args.constellation.edges.filter(e => e.id !== edge.id)
+				};
+				args.onEdgeRemove?.(edge);
 			}}
 		/>
 	{/snippet}

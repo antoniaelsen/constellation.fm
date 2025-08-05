@@ -6,11 +6,10 @@
 	import { starKey } from '$lib/client/api/constellations';
 	import type { Constellation, Edge as IEdge, Star as IStar } from '$lib/types/constellations';
 	import type { Star as StarType } from '$lib/types/constellations';
+	import Edge from './Edge.svelte';
 	import Star from './Star.svelte';
 
 	const SCALE_STAR = 5;
-	const SCALE_LINK = 0.5;
-	const WIDTH_LINK_HOVER = 15;
 	const EDGE_OPACITY_MIN = 0.15;
 
 	interface D3ForceNode {
@@ -47,6 +46,7 @@
 
 		onStarButtonClick?: (star: StarType) => void;
 		onStarClick?: (star: StarType, event: IntersectionEvent) => void;
+		onEdgeAdd?: (sourceId: string, targetId: string) => void;
 		onEdgeRemove?: (edge: IEdge) => void;
 	}
 
@@ -58,6 +58,8 @@
 		showNameplates,
 		onStarButtonClick,
 		onStarClick,
+		onEdgeAdd,
+		onEdgeRemove,
 
 		linkWidth = 1,
 
@@ -73,14 +75,48 @@
 	let stars = $state<StarD3ForceNode[]>([]);
 	let links = $state<D3ForceLink[]>([]);
 	let hoveredEdgeIndex = $state<number | null>(null);
-	let hoverTimeout: ReturnType<typeof setTimeout> | null = $state(null);
 
-	const sim = $derived.by(() => {
-		const nodes = constellation.stars.map((s: IStar, index: number) => ({
-			star: s,
-			id: s.id,
-			index
-		}));
+	let simulation = $state<any>(null);
+	let linkForce = $state<any>(null);
+
+	$effect(() => {
+		if (!simulation) {
+			simulation = forceSimulation([], 3)
+				.alphaMin(alphaMin)
+				.alphaDecay(alphaDecay)
+				.alphaTarget(alphaTarget)
+				.velocityDecay(velocityDecay)
+				.force('charge', forceManyBody().strength(chargeStrength))
+				.force('center', forceCenter().strength(centerStrength))
+				.stop();
+
+			linkForce = forceLink([]);
+			simulation.force('link', linkForce);
+		}
+	});
+
+	$effect(() => {
+		if (!simulation || !linkForce) return;
+
+		const existingNodes = simulation.nodes();
+		const existingNodeMap = new Map(existingNodes.map((node) => [node.id, node]));
+
+		const nodes = constellation.stars.map((s: IStar, index: number) => {
+			const existingNode = existingNodeMap.get(s.id);
+			if (existingNode) {
+				return {
+					...existingNode,
+					star: s,
+					index
+				};
+			} else {
+				return {
+					star: s,
+					id: s.id,
+					index
+				};
+			}
+		});
 
 		const edges = constellation.edges.map((e: IEdge) => {
 			const source = nodes.find((n) => n.star.id === e.sourceId);
@@ -88,19 +124,11 @@
 			return { source, target };
 		});
 
-		const link = forceLink(edges);
+		simulation.nodes(nodes);
 
-		const sim = forceSimulation(nodes, 3)
-			.alphaMin(alphaMin)
-			.alphaDecay(alphaDecay)
-			.alphaTarget(alphaTarget)
-			.velocityDecay(velocityDecay)
-			.force('link', link)
-			.force('charge', forceManyBody().strength(chargeStrength))
-			.force('center', forceCenter().strength(centerStrength))
-			.stop();
+		linkForce.links(edges);
 
-		return { simulation: sim, link };
+		simulation.alphaDecay(alphaDecay).velocityDecay(velocityDecay).alpha(1).restart();
 	});
 
 	const activeStarIndex = $derived.by(() => {
@@ -108,16 +136,18 @@
 	});
 
 	const linkGeometry = $derived.by(() => {
-		return links.map((link) => {
+		if (!links.length) return [];
+
+		return links.map((link, i) => {
 			const sourcePos = [
-				stars[link.source.index].x || 0,
-				stars[link.source.index].y || 0,
-				stars[link.source.index].z || 0
+				stars[link.source.index]?.x || 0,
+				stars[link.source.index]?.y || 0,
+				stars[link.source.index]?.z || 0
 			];
 			const targetPos = [
-				stars[link.target.index].x || 0,
-				stars[link.target.index].y || 0,
-				stars[link.target.index].z || 0
+				stars[link.target.index]?.x || 0,
+				stars[link.target.index]?.y || 0,
+				stars[link.target.index]?.z || 0
 			];
 			const direction = new THREE.Vector3(...targetPos).sub(new THREE.Vector3(...sourcePos));
 			const length = direction.length();
@@ -128,8 +158,9 @@
 
 			return {
 				center: [center.x, center.y, center.z] as [number, number, number],
-				quaternion: quaternion.toArray(),
-				length
+				quaternion: quaternion.toArray() as [number, number, number, number],
+				length,
+				edge: constellation.edges[i]
 			};
 		});
 	});
@@ -147,7 +178,6 @@
 	};
 
 	const onPointerEnter = (i: number) => {
-		if (hoverTimeout) clearTimeout(hoverTimeout);
 		hoveredEdgeIndex = i;
 	};
 
@@ -156,57 +186,49 @@
 	};
 
 	useTask(() => {
-		sim.simulation.tick();
-		stars = sim.simulation.nodes();
-		links = sim.link.links();
+		if (!simulation || !linkForce) return;
+
+		simulation.tick();
+		stars = simulation.nodes();
+		links = linkForce.links();
+	});
+
+	const handleKeyDown = (event: KeyboardEvent) => {
+		if (event.key === 'Enter' && selectedNodeIds.length === 2 && onEdgeAdd) {
+			const [sourceId, targetId] = selectedNodeIds;
+			// Check if edge already exists
+			const edgeExists = constellation.edges.some(
+				(edge) => edge.sourceId === sourceId && edge.targetId === targetId
+			);
+			if (!edgeExists) {
+				onEdgeAdd(sourceId, targetId);
+			}
+		}
+	};
+
+	$effect(() => {
+		document.addEventListener('keydown', handleKeyDown);
+		return () => {
+			document.removeEventListener('keydown', handleKeyDown);
+		};
 	});
 </script>
 
-{#each links as _, i (i)}
-	{#if linkWidth > 0}
-		<T.Group
-			position={linkGeometry[i].center}
-			quaternion={linkGeometry[i].quaternion}
-			onpointerenter={() => {
-				onPointerEnter(i);
-			}}
-			onpointerleave={() => {
-				onPointerLeave();
-			}}
-		>
-			<!-- Main link mesh -->
-			<T.Mesh>
-				<T.CylinderGeometry
-					args={[linkWidth * SCALE_LINK, linkWidth * SCALE_LINK, linkGeometry[i].length, 8]}
-				/>
-				<T.MeshBasicMaterial
-					color="white"
-					transparent
-					transition={{
-						opacity: {
-							duration: 500,
-							easing: 'easeInOut'
-						}
-					}}
-					opacity={calculateEdgeOpacity(i, activeStarIndex, links.length) *
-						(hoveredEdgeIndex === i ? 3.0 : 1)}
-				/>
-			</T.Mesh>
-
-			<!-- Invisible hover mesh -->
-			<T.Mesh>
-				<T.CylinderGeometry
-					args={[
-						WIDTH_LINK_HOVER * SCALE_LINK,
-						WIDTH_LINK_HOVER * SCALE_LINK,
-						linkGeometry[i].length,
-						8
-					]}
-				/>
-				<T.MeshBasicMaterial color="cyan" transparent opacity={0} />
-			</T.Mesh>
-		</T.Group>
-	{/if}
+{#each linkGeometry as linkGeo, i (i)}
+	<Edge
+		edge={linkGeo.edge}
+		index={i}
+		{linkWidth}
+		center={linkGeo.center}
+		quaternion={linkGeo.quaternion}
+		length={linkGeo.length}
+		opacity={calculateEdgeOpacity(i, activeStarIndex, links.length) *
+			(hoveredEdgeIndex === i ? 3.0 : 1)}
+		isHovered={hoveredEdgeIndex === i}
+		{onEdgeRemove}
+		onPointerEnter={() => onPointerEnter(i)}
+		onPointerLeave={() => onPointerLeave()}
+	/>
 {/each}
 
 {#each stars as star (star.index)}
