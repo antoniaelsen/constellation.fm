@@ -1,10 +1,10 @@
-import { type Constellation } from '$lib/types/constellations';
+import { type Constellation } from '$lib/shared/types/constellations';
 import {
 	Provider,
 	type EAlbumMetadata,
 	type EArtistMetadata,
 	type ETrackMetadata
-} from '$lib/types/music';
+} from '$lib/shared/types/music';
 
 const N_CONSTELLATIONS = 10;
 const N_STARS = 25;

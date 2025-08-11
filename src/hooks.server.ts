@@ -2,7 +2,7 @@ import { handle as handleAuthentication } from './auth';
 import { sequence } from '@sveltejs/kit/hooks';
 import type { Handle } from '@sveltejs/kit';
 import { getSpotifyConnection } from '$lib/server/db/queries/spotify';
-import { logger } from '$lib/stores/logger';
+import { logger } from '$lib/server/stores/logger';
 import { dev } from '$app/environment';
 
 const LOGGER = logger.child({

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Dropdown, DropdownItem, Button } from 'flowbite-svelte';
 	import { ChevronUpOutline, ChevronDownOutline, SortOutline } from 'flowbite-svelte-icons';
-	import { SortOrder } from '$lib/types';
+	import { SortOrder } from '$lib/shared/types';
 
 	interface Props {
 		collapsed?: boolean;

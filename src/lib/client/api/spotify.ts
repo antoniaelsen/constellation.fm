@@ -11,7 +11,7 @@ import {
 	type UseMutationOptions
 } from '@sveltestack/svelte-query';
 import { apiFetch } from './fetch';
-import { type Device, DeviceType } from '$lib/types/music';
+import { type Device, DeviceType } from '$lib/shared/types/music';
 
 export const getAvailableDevices = async () => {
 	return apiFetch(`/api/spotify/me/player/devices`).then(async (res) => {

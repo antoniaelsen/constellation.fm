@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { TrackLoop, TrackOrder } from '$lib/types/music';
+	import { TrackLoop, TrackOrder } from '$lib/shared/types/music';
 	import PlayerControls, { type Props as PlayerControlsProps } from './PlayerControls.svelte';
 	import TrackInfo from '../TrackInfo.svelte';
 	import type { Snippet } from 'svelte';

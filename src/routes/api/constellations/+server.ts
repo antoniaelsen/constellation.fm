@@ -5,8 +5,8 @@ import {
 	spotifyPlaylistMetadata,
 	spotifyPlaylistsToConstellationPrototypes
 } from '$lib/server/utils/spotify';
-import { type ConstellationPrototype } from '$lib/types/constellations';
-import { Provider, type EPlaylistMetadata } from '$lib/types/music';
+import { type ConstellationPrototype } from '$lib/shared/types/constellations';
+import { Provider, type EPlaylistMetadata } from '$lib/shared/types/music';
 import type { MaxInt } from '@spotify/web-api-ts-sdk';
 import type { HttpError } from '@sveltejs/kit';
 

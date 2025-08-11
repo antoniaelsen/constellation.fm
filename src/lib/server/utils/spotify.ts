@@ -10,8 +10,8 @@ import {
 	type ConstellationMetadata,
 	type ConstellationPrototype,
 	type StarPrototype
-} from '$lib/types/constellations';
-import { Provider, type ETrackMetadata, type EPlaylistMetadata } from '$lib/types/music';
+} from '$lib/shared/types/constellations';
+import { Provider, type ETrackMetadata, type EPlaylistMetadata } from '$lib/shared/types/music';
 
 /**
  * Get the metadata for a Spotify playlist

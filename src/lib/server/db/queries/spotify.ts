@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 
-import { logger } from '$lib/stores/logger';
+import { logger } from '$lib/server/stores/logger';
 import {
 	formatScope,
 	refreshTokens,
@@ -8,7 +8,7 @@ import {
 	SPOTIFY_SCOPES_PLAYBACK
 } from '$lib/server/api/spotify';
 import { encrypt, decrypt } from '$lib/server/db/queries/utils';
-import type { SpotifyAccessToken } from '$lib/types';
+import type { SpotifyAccessToken } from '$lib/shared/types';
 import { db } from '../index';
 import { spotifyConnections } from '../schema';
 

@@ -2,7 +2,7 @@
 	import { T } from '@threlte/core';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
-	import type { Edge as IEdge } from '$lib/types/constellations';
+	import type { Edge as IEdge } from '$lib/shared/types/constellations';
 	import * as THREE from 'three';
 
 	const SCALE_LINK = 0.5;

@@ -15,8 +15,8 @@ import {
 import { error } from '@sveltejs/kit';
 
 import { env } from '$env/dynamic/private';
-import type { SpotifyAccessToken } from '$lib/types';
-import { logger } from '$lib/stores/logger';
+import type { SpotifyAccessToken } from '$lib/shared/types';
+import { logger } from '$lib/server/stores/logger';
 import { createSpotifyOptions, type SpotifyError } from './spotify-client';
 
 const LOGGER = logger.child({

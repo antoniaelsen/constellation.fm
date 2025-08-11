@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Device, DeviceType } from '$lib/types/music';
+	import type { Device, DeviceType } from '$lib/shared/types/music';
 	import { Button } from 'flowbite-svelte';
 	import PhoneIcon from 'virtual:icons/ic/baseline-phone-iphone';
 	import ComputerIcon from 'virtual:icons/ic/baseline-computer';

@@ -13,7 +13,12 @@
 		usePlaybackVolume
 	} from '$lib/client/api/spotify';
 	import { toPlaybackTrack } from '$lib/client/stores/player';
-	import { type Device, TrackLoop, TrackOrder, type PlaybackTrackInfo } from '$lib/types/music';
+	import {
+		type Device,
+		TrackLoop,
+		TrackOrder,
+		type PlaybackTrackInfo
+	} from '$lib/shared/types/music';
 
 	import DeviceMenu from './DeviceMenu.svelte';
 	import PlayerBar from './PlayerBar.svelte';

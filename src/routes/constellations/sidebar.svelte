@@ -7,9 +7,9 @@
 	import SortDropdown from '$lib/client/components/SortDropdown.svelte';
 	import Search from '$lib/client/components/Search.svelte';
 	import Skeleton from '$lib/client/components/Skeleton.svelte';
-	import { SortOrder } from '$lib/types';
-	import { type Constellation } from '$lib/types/constellations';
-	import { Provider } from '$lib/types/music';
+	import { SortOrder } from '$lib/shared/types';
+	import { type Constellation } from '$lib/shared/types/constellations';
+	import { Provider } from '$lib/shared/types/music';
 
 	interface Props {
 		activeUrl: string;

@@ -1,4 +1,4 @@
-import type { Constellation, Star, Edge } from '$lib/types/constellations';
+import type { Constellation, Star, Edge } from '$lib/shared/types/constellations';
 import {
 	useQuery,
 	useMutation,
@@ -29,7 +29,11 @@ const getConstellations = async (options?: {
 	return apiFetch(url).then((res) => res.json());
 };
 
-const addEdge = async (constellationId: string, sourceId: string, targetId: string): Promise<Edge> => {
+const addEdge = async (
+	constellationId: string,
+	sourceId: string,
+	targetId: string
+): Promise<Edge> => {
 	const url = `/api/constellations/${constellationId}/edges`;
 	return apiFetch(url, {
 		method: 'POST',
@@ -81,20 +85,23 @@ export const useAllConstellations = (
 
 export const useAddEdge = (constellationId: string) => {
 	const queryClient = useQueryClient();
-	
+
 	return useMutation(
 		({ sourceId, targetId }: { sourceId: string; targetId: string }) =>
 			addEdge(constellationId, sourceId, targetId),
 		{
 			onSuccess: (newEdge) => {
 				// Optimistically update the constellation cache
-				queryClient.setQueryData(['constellation', constellationId], (oldData: Constellation | undefined): Constellation | undefined => {
-					if (!oldData) return oldData;
-					return {
-						...oldData,
-						edges: [...oldData.edges, newEdge]
-					};
-				});
+				queryClient.setQueryData(
+					['constellation', constellationId],
+					(oldData: Constellation | undefined): Constellation | undefined => {
+						if (!oldData) return oldData;
+						return {
+							...oldData,
+							edges: [...oldData.edges, newEdge]
+						};
+					}
+				);
 			}
 		}
 	);
@@ -102,20 +109,20 @@ export const useAddEdge = (constellationId: string) => {
 
 export const useRemoveEdge = (constellationId: string) => {
 	const queryClient = useQueryClient();
-	
-	return useMutation(
-		(edgeId: string) => removeEdge(constellationId, edgeId),
-		{
-			onSuccess: (_, edgeId) => {
-				// Optimistically update the constellation cache
-				queryClient.setQueryData(['constellation', constellationId], (oldData: Constellation | undefined): Constellation | undefined => {
+
+	return useMutation((edgeId: string) => removeEdge(constellationId, edgeId), {
+		onSuccess: (_, edgeId) => {
+			// Optimistically update the constellation cache
+			queryClient.setQueryData(
+				['constellation', constellationId],
+				(oldData: Constellation | undefined): Constellation | undefined => {
 					if (!oldData) return oldData;
 					return {
 						...oldData,
-						edges: oldData.edges.filter(edge => edge.id !== edgeId)
+						edges: oldData.edges.filter((edge) => edge.id !== edgeId)
 					};
-				});
-			}
+				}
+			);
 		}
-	);
+	});
 };

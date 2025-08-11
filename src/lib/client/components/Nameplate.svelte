@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { EAlbumMetadata, EArtistMetadata } from '$lib/types/music';
+	import type { EAlbumMetadata, EArtistMetadata } from '$lib/shared/types/music';
 	import { Card } from 'flowbite-svelte';
 	import TrackInfo from './TrackInfo.svelte';
 	import { PauseSolid, PlaySolid } from 'flowbite-svelte-icons';

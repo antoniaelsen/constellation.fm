@@ -9,7 +9,7 @@ import {
 import { error } from '@sveltejs/kit';
 import { createHash } from 'crypto';
 
-import { logger } from '$lib/stores/logger';
+import { logger } from '$lib/server/stores/logger';
 
 const LOGGER = logger.child({
 	module: 'api-spotify-client'

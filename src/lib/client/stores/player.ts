@@ -1,5 +1,5 @@
 import { writable } from 'svelte/store';
-import { type PlaybackTrackInfo, Provider, TrackLoop, TrackOrder } from '$lib/types/music';
+import { type PlaybackTrackInfo, Provider, TrackLoop, TrackOrder } from '$lib/shared/types/music';
 import type {
 	PlaybackState,
 	Device,

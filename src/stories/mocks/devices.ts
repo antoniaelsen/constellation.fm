@@ -1,5 +1,5 @@
-import { DeviceType } from '$lib/types/music';
-import type { Device } from '$lib/types/music';
+import { DeviceType } from '$lib/shared/types/music';
+import type { Device } from '$lib/shared/types/music';
 
 export const MOCK_DEVICES: Device[] = [
 	{

@@ -4,7 +4,7 @@
 	import { Spring } from 'svelte/motion';
 	import * as THREE from 'three';
 
-	import type { ETrackMetadata } from '$lib/types/music';
+	import type { ETrackMetadata } from '$lib/shared/types/music';
 	import Nameplate from '../Nameplate.svelte';
 
 	const DEFAULT_POSITION: [number, number, number] = [0, 0, 0];

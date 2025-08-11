@@ -5,8 +5,8 @@ import {
 	type Constellation,
 	type ConstellationMetadata,
 	type ConstellationPrototype
-} from '$lib/types/constellations';
-import { Provider } from '$lib/types/music';
+} from '$lib/shared/types/constellations';
+import { Provider } from '$lib/shared/types/music';
 
 /**
  * Get a constellation from its Spotify playlist, including ephemeral Spotify metadata

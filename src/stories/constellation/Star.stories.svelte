@@ -4,8 +4,8 @@
 	import { fn } from '@storybook/test';
 
 	import { starKey } from '$lib/client/api/constellations';
-	import type { Star as StarType } from '$lib/types/constellations';
-	import { Provider } from '$lib/types/music';
+	import type { Star as StarType } from '$lib/shared/types/constellations';
+	import { Provider } from '$lib/shared/types/music';
 	import SceneDecorator from '../decorators/SceneDecorator.svelte';
 	import { mockTrack } from '../mocks/constellations';
 

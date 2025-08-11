@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Dropdown } from 'flowbite-svelte';
 	import SpeakersIcon from 'virtual:icons/ic/baseline-speaker';
-	import type { Device } from '$lib/types/music';
+	import type { Device } from '$lib/shared/types/music';
 	import DeviceList from './DeviceList.svelte';
 	import GhostButton from '../GhostButton.svelte';
 

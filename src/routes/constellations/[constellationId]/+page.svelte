@@ -4,11 +4,16 @@
 	import { untrack } from 'svelte';
 
 	import { page } from '$app/stores';
-	import { starKey, useConstellation, useAddEdge, useRemoveEdge } from '$lib/client/api/constellations';
+	import {
+		starKey,
+		useConstellation,
+		useAddEdge,
+		useRemoveEdge
+	} from '$lib/client/api/constellations';
 	import { usePlaybackStart } from '$lib/client/api/spotify';
 	import Constellation from '$lib/client/components/constellations/Constellation.svelte';
 	import { playerState } from '$lib/client/stores/player';
-	import type { Star, Edge } from '$lib/types/constellations';
+	import type { Star, Edge } from '$lib/shared/types/constellations';
 	import { cameraStore } from '$lib/client/stores/camera';
 
 	const req = $derived(

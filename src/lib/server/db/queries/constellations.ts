@@ -8,8 +8,8 @@ import type {
 	EdgePrototype,
 	Star,
 	StarPrototype
-} from '$lib/types/constellations';
-import type { Provider } from '$lib/types/music';
+} from '$lib/shared/types/constellations';
+import type { Provider } from '$lib/shared/types/music';
 
 const constellationKey = (c: Pick<Constellation, 'userId' | 'provider' | 'providerPlaylistId'>) =>
 	`${c.userId}:${c.provider}:${c.providerPlaylistId}`;

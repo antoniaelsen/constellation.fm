@@ -4,7 +4,7 @@
 	import Constellation from '$lib/client/components/constellations/Constellation.svelte';
 	import SceneDecorator from '../decorators/SceneDecorator.svelte';
 	import { CONSTELLATIONS } from '../mocks/constellations';
-	import type { Constellation as ConstellationType } from '$lib/types/constellations';
+	import type { Constellation as ConstellationType } from '$lib/shared/types/constellations';
 
 	const { Story } = defineMeta({
 		title: 'constellations/Constellation',
@@ -58,7 +58,7 @@
 			onEdgeAdd={(sourceId, targetId) => {
 				// Check if edge already exists
 				const edgeExists = args.constellation.edges.some(
-					edge => edge.sourceId === sourceId && edge.targetId === targetId
+					(edge) => edge.sourceId === sourceId && edge.targetId === targetId
 				);
 				if (!edgeExists) {
 					// Create new edge with mock ID
@@ -79,7 +79,7 @@
 			onEdgeRemove={(edge) => {
 				args.constellation = {
 					...args.constellation,
-					edges: args.constellation.edges.filter(e => e.id !== edge.id)
+					edges: args.constellation.edges.filter((e) => e.id !== edge.id)
 				};
 				args.onEdgeRemove?.(edge);
 			}}

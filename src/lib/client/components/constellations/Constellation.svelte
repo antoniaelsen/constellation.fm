@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ConstellationDagre from '$lib/client/components/constellations/ConstellationDagre.svelte';
-	import type { Constellation, Star, Edge } from '$lib/types/constellations';
+	import type { Constellation, Star, Edge } from '$lib/shared/types/constellations';
 
 	interface Props {
 		activeNodeId: string | null;

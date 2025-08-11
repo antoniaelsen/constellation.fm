@@ -4,8 +4,12 @@
 	import * as THREE from 'three';
 
 	import { starKey } from '$lib/client/api/constellations';
-	import type { Constellation, Edge as IEdge, Star as IStar } from '$lib/types/constellations';
-	import type { Star as StarType } from '$lib/types/constellations';
+	import type {
+		Constellation,
+		Edge as IEdge,
+		Star as IStar
+	} from '$lib/shared/types/constellations';
+	import type { Star as StarType } from '$lib/shared/types/constellations';
 	import Edge from './Edge.svelte';
 	import Star from './Star.svelte';
 

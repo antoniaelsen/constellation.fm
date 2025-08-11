@@ -3,7 +3,7 @@ import Auth0 from '@auth/sveltekit/providers/auth0';
 
 import { drizzleAdapter } from '$lib/server/db/schema';
 import { getSpotifyConnection } from '$lib/server/db/queries/spotify';
-import type { Session } from '$lib/types';
+import type { Session } from '$lib/shared/types';
 
 export const { handle, signIn, signOut } = SvelteKitAuth({
 	adapter: drizzleAdapter,
