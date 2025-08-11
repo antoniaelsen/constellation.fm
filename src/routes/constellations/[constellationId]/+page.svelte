@@ -137,7 +137,6 @@
 	const setControlsTarget = (position: THREE.Vector3) => {
 		const target = new THREE.Vector3(position.x, position.y, position.z);
 
-		untrack(() => ($cameraStore.targetPosition = target));
 	};
 
 	let activeNodeId = $derived(getActiveNodeId($req.data?.stars ?? [], $playerState));
@@ -146,6 +145,7 @@
 
 	const onConstellationEdgeModeChange = (mode: ConstellationEdgeMode) => {
 		edgeMode = mode;
+		untrack(() => ($cameraStore.targetOCTarget = target));
 	};
 
 	let edgesProvider = $derived.by(() => {

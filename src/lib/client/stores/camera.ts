@@ -5,11 +5,11 @@ import * as THREE from 'three';
 interface CameraStore {
 	controls: OrbitControls | null;
 	isTracking: boolean;
-	targetPosition: THREE.Vector3 | null;
+	targetOCTarget: THREE.Vector3 | null;
 }
 
 export const cameraStore = writable<CameraStore>({
 	controls: null,
 	isTracking: true,
-	targetPosition: null
+	targetOCTarget: null
 });
