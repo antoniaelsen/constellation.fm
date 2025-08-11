@@ -75,8 +75,8 @@
 	};
 
 	const handleClick = (event: IntersectionEvent) => {
-		const shiftKey = event.nativeEvent.shiftKey;
-		if (shiftKey && onEdgeRemove) {
+		const altKey = event.nativeEvent.altKey;
+		if (altKey && onEdgeRemove) {
 			onEdgeRemove(edge);
 		}
 	};

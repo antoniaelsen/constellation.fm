@@ -76,7 +76,7 @@
 		velocityDecay = 0.4
 	}: Props = $props();
 
-	let stars = $state<StarD3ForceNode[]>([]);
+	let nodes = $state<StarD3ForceNode[]>([]);
 	let links = $state<D3ForceLink[]>([]);
 	let hoveredEdgeIndex = $state<number | null>(null);
 
@@ -136,7 +136,7 @@
 	});
 
 	const activeStarIndex = $derived.by(() => {
-		return stars.findIndex((star) => star.star.id === activeNodeId);
+		return nodes.findIndex((node) => node.star.id === activeNodeId);
 	});
 
 	const linkGeometry = $derived.by(() => {
@@ -144,14 +144,14 @@
 
 		return links.map((link, i) => {
 			const sourcePos = [
-				stars[link.source.index]?.x || 0,
-				stars[link.source.index]?.y || 0,
-				stars[link.source.index]?.z || 0
+				nodes[link.source.index]?.x || 0,
+				nodes[link.source.index]?.y || 0,
+				nodes[link.source.index]?.z || 0
 			];
 			const targetPos = [
-				stars[link.target.index]?.x || 0,
-				stars[link.target.index]?.y || 0,
-				stars[link.target.index]?.z || 0
+				nodes[link.target.index]?.x || 0,
+				nodes[link.target.index]?.y || 0,
+				nodes[link.target.index]?.z || 0
 			];
 			const direction = new THREE.Vector3(...targetPos).sub(new THREE.Vector3(...sourcePos));
 			const length = direction.length();
@@ -193,7 +193,7 @@
 		if (!simulation || !linkForce) return;
 
 		simulation.tick();
-		stars = simulation.nodes();
+		nodes = simulation.nodes();
 		links = linkForce.links();
 	});
 
@@ -235,21 +235,21 @@
 	/>
 {/each}
 
-{#each stars as star (star.index)}
+{#each nodes as node (node.index)}
 	<Star
-		key={starKey(star.star)}
-		index={star.star.providerOrder}
-		isActive={star.index === activeStarIndex}
-		isSelected={selectedNodeIds.includes(star.star.id)}
-		metadata={star.star.metadata}
-		position={[star.x || 0, star.y || 0, star.z || 0]}
+		key={starKey(node.star)}
+		index={node.star.providerOrder}
+		isActive={node.index === activeStarIndex}
+		isSelected={selectedNodeIds.includes(node.star.id)}
+		metadata={node.star.metadata}
+		position={[node.x || 0, node.y || 0, node.z || 0]}
 		scale={SCALE_STAR}
 		showNameplate={showNameplates}
 		onClick={(event) => {
-			onStarClick?.(star.star, event);
+			onStarClick?.(node.star, event);
 		}}
 		onNameplateButtonClick={() => {
-			onStarButtonClick?.(star.star);
+			onStarButtonClick?.(node.star);
 		}}
 	/>
 {/each}

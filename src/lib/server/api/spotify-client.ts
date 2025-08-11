@@ -31,7 +31,7 @@ const CACHE_BLACKLIST_PATTERNS = [
 
 const CACHE_CUSTOM_STALE_TIMES = [
 	{ pattern: /\/me\/playlists/, staleTimeMs: 5 * 60 * 1000 }, // TODO: 10s
-	{ pattern: /\/playlists\/[^/]+$/, staleTimeMs: 5 * 60 * 1000 },
+	{ pattern: /\/playlists\/[^/]+$/, staleTimeMs: 30 * 1000 },
 	{ pattern: /\/me$/, staleTimeMs: 10 * 60 * 1000 }
 ];
 
