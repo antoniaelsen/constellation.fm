@@ -8,18 +8,14 @@
 	import { useConstellation, useAddEdge, useRemoveEdge } from '$lib/client/api/constellations';
 	import { usePlaybackStart } from '$lib/client/api/spotify';
 	import ConstellationHoC from '$lib/client/components/constellations/ConstellationHoC.svelte';
+	import ConstellationToolPanel from '$lib/client/components/constellations/ConstellationToolPanel.svelte';
 	import Scene from '$lib/client/components/constellations/Scene.svelte';
 	import { cameraStore } from '$lib/client/stores/camera';
 	import { playerState } from '$lib/client/stores/player';
 	import { type Star, type Edge, ConstellationEdgeMode } from '$lib/shared/types/constellations';
+	import { Provider } from '$lib/shared/types/music';
 
-	const req = $derived(
-		useConstellation($page.params.constellationId!, { retry: false, refetchOnWindowFocus: false })
-	);
-
-	const mPlay = usePlaybackStart();
-	const mAddEdge = $derived(useAddEdge($page.params.constellationId!));
-	const mRemoveEdge = $derived(useRemoveEdge($page.params.constellationId!));
+	const DEFAULT_PROVIDERS = [Provider.SPOTIFY];
 
 	const getActiveNodeId = (stars: Star[], playerState: typeof $playerState) => {
 		const { current, next, previous } = playerState.window;
@@ -71,6 +67,25 @@
 		}
 
 		return null;
+	};
+
+	const req = $derived(
+		useConstellation($page.params.constellationId!, { retry: false, refetchOnWindowFocus: false })
+	);
+
+	const mPlay = usePlaybackStart();
+	const mAddEdge = $derived(useAddEdge($page.params.constellationId!));
+	const mRemoveEdge = $derived(useRemoveEdge($page.params.constellationId!));
+
+	let activeNodeId = $derived(getActiveNodeId($req.data?.stars ?? [], $playerState));
+	let edgeMode = $state<ConstellationEdgeMode>(ConstellationEdgeMode.CONSTELLATION);
+	let selectedNodeIds = $state<string[]>([]);
+
+	const onConstellationEdgeModeChange = (mode: ConstellationEdgeMode) => {
+		if (mode === null) {
+			return;
+		}
+		edgeMode = mode;
 	};
 
 	const onEdgeAdd = async (sourceId: string, targetId: string) => {
@@ -137,14 +152,6 @@
 	const setControlsTarget = (position: THREE.Vector3) => {
 		const target = new THREE.Vector3(position.x, position.y, position.z);
 
-	};
-
-	let activeNodeId = $derived(getActiveNodeId($req.data?.stars ?? [], $playerState));
-	let edgeMode = $state<ConstellationEdgeMode>(ConstellationEdgeMode.CONSTELLATION);
-	let selectedNodeIds = $state<string[]>([]);
-
-	const onConstellationEdgeModeChange = (mode: ConstellationEdgeMode) => {
-		edgeMode = mode;
 		untrack(() => ($cameraStore.targetOCTarget = target));
 	};
 
@@ -175,22 +182,31 @@
 	});
 </script>
 
-<Canvas>
-	<Scene>
-		<Stars factor={30} depth={1000} speed={1} />
-		{#if $req.data}
-			<ConstellationHoC
-				activeNodeId={`${activeNodeId}`}
-				{edges}
-				stars={$req.data.stars}
-				{selectedNodeIds}
-				showNameplates={true}
-				{onStarButtonClick}
-				{onStarClick}
-				{onEdgeAdd}
-				{onEdgeRemove}
-				{setControlsTarget}
-			/>
-		{/if}
-	</Scene>
-</Canvas>
+<div class="relative flex flex-grow">
+	<Canvas>
+		<Scene>
+			<Stars factor={30} depth={1000} speed={1} />
+			{#if $req.data}
+				<ConstellationHoC
+					activeNodeId={`${activeNodeId}`}
+					{edges}
+					stars={$req.data.stars}
+					{selectedNodeIds}
+					showNameplates={true}
+					{onStarButtonClick}
+					{onStarClick}
+					{onEdgeAdd}
+					{onEdgeRemove}
+					{setControlsTarget}
+				/>
+			{/if}
+		</Scene>
+	</Canvas>
+
+	<ConstellationToolPanel
+		className="fixed top-4 right-4 z-10"
+		{edgeMode}
+		providers={DEFAULT_PROVIDERS}
+		{onConstellationEdgeModeChange}
+	/>
+</div>

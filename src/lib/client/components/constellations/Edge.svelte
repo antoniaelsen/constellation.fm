@@ -100,6 +100,12 @@
 			<T.MeshBasicMaterial color={tcolor.current} transparent {opacity} />
 		</T.Mesh>
 
+		<!-- Cone mesh -->
+		<!-- <T.Mesh>
+			<T.ConeGeometry args={[linkWidth * SCALE_LINK * 5, length / 8, 8]} />
+			<T.MeshBasicMaterial color={tcolor.current} transparent {opacity} />
+		</T.Mesh> -->
+
 		<!-- Invisible hover mesh -->
 		<T.Mesh>
 			<T.CylinderGeometry

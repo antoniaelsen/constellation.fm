@@ -1,7 +1,4 @@
 <script lang="ts">
-	import { Canvas } from '@threlte/core';
-	import { Stars } from '@threlte/extras';
-
 	import { page } from '$app/stores';
 	import { useAllConstellations } from '$lib/client/api/constellations';
 	import {
@@ -9,9 +6,9 @@
 		usePlaybackState,
 		useTransferPlayback
 	} from '$lib/client/api/spotify';
-	import Scene from '$lib/client/components/constellations/Scene.svelte';
 	import SpotifyPlayerBar from '$lib/client/components/player/SpotifyPlayerBar.svelte';
 	import { playerState, toPlayerState } from '$lib/client/stores/player';
+	import { ConstellationEdgeMode } from '$lib/shared/types/constellations';
 	import {
 		TrackLoop,
 		TrackOrder,
@@ -20,7 +17,6 @@
 	} from '$lib/shared/types/music';
 
 	import Sidebar from './sidebar.svelte';
-	import type { PlaybackState } from '@spotify/web-api-ts-sdk';
 	import { untrack } from 'svelte';
 
 	let { children } = $props();
@@ -129,7 +125,7 @@
 		/>
 	</div>
 
-	<main class="relative z-1 flex flex-auto items-center justify-center p-4">
+	<main class="relative z-1 flex flex-auto items-stretch justify-center">
 		{@render children()}
 	</main>
 
