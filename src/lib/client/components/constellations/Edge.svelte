@@ -79,13 +79,9 @@
 	};
 
 	const handleClick = (event: IntersectionEvent) => {
-		if (edge.id === undefined) {
-			return;
-		}
-
 		const altKey = event.nativeEvent.altKey;
-		if (altKey && onEdgeRemove) {
-			onEdgeRemove(edge);
+		if (altKey && edge.id !== undefined) {
+			onEdgeRemove?.(edge);
 		}
 	};
 </script>

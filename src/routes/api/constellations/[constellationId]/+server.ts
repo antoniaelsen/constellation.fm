@@ -1,36 +1,7 @@
-import { getPlaylist } from '$lib/server/api/spotify';
-import { spotifyPlaylistToConstellation } from '$lib/server/utils/spotify';
 import { getConstellation, syncEdges, syncStars } from '$lib/server/db/queries/constellations';
-import {
-	type Constellation,
-	type ConstellationMetadata,
-	type ConstellationPrototype
-} from '$lib/shared/types/constellations';
+import { getSpotifyPlaylistConstellation } from '$lib/server/utils/spotify';
+import { type Constellation, type ConstellationMetadata } from '$lib/shared/types/constellations';
 import { Provider } from '$lib/shared/types/music';
-
-/**
- * Get a constellation from its Spotify playlist, including ephemeral Spotify metadata
- * @param locals
- * @param playlistId
- * @returns
- */
-const getSpotifyPlaylistConstellation = async (
-	locals: App.Locals,
-	playlistId: string
-): Promise<{
-	prototype: ConstellationPrototype | null;
-	metadata: ConstellationMetadata | null;
-}> => {
-	const { spotify: { webApi } = {} } = locals;
-	if (!webApi) {
-		return { prototype: null, metadata: null };
-	}
-
-	const playlist = await getPlaylist(webApi, playlistId);
-	const { prototype, metadata } = spotifyPlaylistToConstellation(playlist);
-
-	return { prototype, metadata };
-};
 
 const zipConstellationMetadata = (
 	constellation: Constellation,

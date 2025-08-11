@@ -4,7 +4,6 @@
 	import Constellation from '$lib/client/components/constellations/Constellation.svelte';
 	import SceneDecorator from '../decorators/SceneDecorator.svelte';
 	import { CONSTELLATIONS } from '../mocks/constellations';
-	import type { Constellation as ConstellationType } from '$lib/shared/types/constellations';
 
 	const { Story } = defineMeta({
 		title: 'constellations/Constellation',
@@ -25,7 +24,8 @@
 	args={{
 		activeNodeId: '',
 		showNameplates: true,
-		constellation: CONSTELLATION,
+		edges: CONSTELLATION.edges,
+		stars: CONSTELLATION.stars,
 		selectedNodeIds: [],
 		onStarClick: fn(),
 		onStarButtonClick: fn(),
@@ -36,17 +36,18 @@
 	{#snippet template(args)}
 		<Constellation
 			activeNodeId={args.activeNodeId}
-			constellation={args.constellation}
+			edges={args.edges}
+			stars={args.stars}
 			showNameplates={args.showNameplates}
 			selectedNodeIds={args.selectedNodeIds}
 			onStarClick={(star, e) => {
 				if (!e.nativeEvent.shiftKey) {
 					return;
 				}
-				if (args.selectedNodeIds.includes(star.id)) {
+				if (args.selectedNodeIds?.includes(star.id)) {
 					args.selectedNodeIds = args.selectedNodeIds.filter((id) => id !== star.id);
 				} else {
-					if (args.selectedNodeIds.length >= 2) {
+					if (args.selectedNodeIds?.length >= 2) {
 						args.selectedNodeIds = [args.selectedNodeIds[1], star.id];
 					} else {
 						args.selectedNodeIds.push(star.id);
@@ -57,7 +58,7 @@
 			onStarButtonClick={args.onStarButtonClick}
 			onEdgeAdd={(sourceId, targetId) => {
 				// Check if edge already exists
-				const edgeExists = args.constellation.edges.some(
+				const edgeExists = args.edges.some(
 					(edge) => edge.sourceId === sourceId && edge.targetId === targetId
 				);
 				if (!edgeExists) {
@@ -67,20 +68,14 @@
 						sourceId,
 						targetId
 					};
-					args.constellation = {
-						...args.constellation,
-						edges: [...args.constellation.edges, newEdge]
-					};
+					args.edges = [...args.edges, newEdge];
 					// Clear selection
 					args.selectedNodeIds = [];
 				}
 				args.onEdgeAdd?.(sourceId, targetId);
 			}}
 			onEdgeRemove={(edge) => {
-				args.constellation = {
-					...args.constellation,
-					edges: args.constellation.edges.filter((e) => e.id !== edge.id)
-				};
+				args.edges = args.edges.filter((e) => e.id !== edge.id);
 				args.onEdgeRemove?.(edge);
 			}}
 		/>

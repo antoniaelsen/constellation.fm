@@ -1,20 +1,17 @@
 <script lang="ts">
-	import { useThrelte } from '@threlte/core';
+	import { Canvas } from '@threlte/core';
+	import { Stars } from '@threlte/extras';
 	import * as THREE from 'three';
 	import { untrack } from 'svelte';
 
 	import { page } from '$app/stores';
-	import {
-		starKey,
-		useConstellation,
-		useAddEdge,
-		useRemoveEdge
-	} from '$lib/client/api/constellations';
+	import { useConstellation, useAddEdge, useRemoveEdge } from '$lib/client/api/constellations';
 	import { usePlaybackStart } from '$lib/client/api/spotify';
-	import Constellation from '$lib/client/components/constellations/Constellation.svelte';
+	import ConstellationHoC from '$lib/client/components/constellations/ConstellationHoC.svelte';
+	import Scene from '$lib/client/components/constellations/Scene.svelte';
+	import { cameraStore } from '$lib/client/stores/camera';
 	import { playerState } from '$lib/client/stores/player';
 	import { type Star, type Edge, ConstellationEdgeMode } from '$lib/shared/types/constellations';
-	import { cameraStore } from '$lib/client/stores/camera';
 
 	const req = $derived(
 		useConstellation($page.params.constellationId!, { retry: false, refetchOnWindowFocus: false })
@@ -147,6 +144,10 @@
 	let edgeMode = $state<ConstellationEdgeMode>(ConstellationEdgeMode.CONSTELLATION);
 	let selectedNodeIds = $state<string[]>([]);
 
+	const onConstellationEdgeModeChange = (mode: ConstellationEdgeMode) => {
+		edgeMode = mode;
+	};
+
 	let edgesProvider = $derived.by(() => {
 		const stars = $req.data?.stars ?? [];
 		const starMap = Object.fromEntries(stars.map((star) => [star.providerOrder, star]));
@@ -172,31 +173,24 @@
 		}
 		return $req.data?.edges ?? [];
 	});
-
-	const { scene } = useThrelte();
-
-	$effect(() => {
-		const activeStar = $req.data?.stars.find((star) => star.id === activeNodeId);
-		if (activeStar) {
-			const key = starKey(activeStar);
-			const obj = untrack(() => scene.getObjectByName(key));
-			if (obj) {
-				untrack(() => setControlsTarget(obj.position.clone()));
-			}
-		}
-	});
 </script>
 
-{#if $req.data}
-	<Constellation
-		activeNodeId={`${activeNodeId}`}
-		{edges}
-		stars={$req.data.stars}
-		{selectedNodeIds}
-		showNameplates={true}
-		{onStarButtonClick}
-		{onStarClick}
-		{onEdgeAdd}
-		{onEdgeRemove}
-	/>
-{/if}
+<Canvas>
+	<Scene>
+		<Stars factor={30} depth={1000} speed={1} />
+		{#if $req.data}
+			<ConstellationHoC
+				activeNodeId={`${activeNodeId}`}
+				{edges}
+				stars={$req.data.stars}
+				{selectedNodeIds}
+				showNameplates={true}
+				{onStarButtonClick}
+				{onStarClick}
+				{onEdgeAdd}
+				{onEdgeRemove}
+				{setControlsTarget}
+			/>
+		{/if}
+	</Scene>
+</Canvas>

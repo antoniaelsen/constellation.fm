@@ -2,7 +2,7 @@
 
 Backend
 
-- types are defined in `src/lib/types`
+- types are defined in `src/lib/shared/types`
 - client-side API queries (via svelte-query, or fetch) are in `src/lib/client/api`
 - the database tables, models are described in `src/lib/server/db/schema.ts`
 
@@ -19,7 +19,7 @@ Backend
 ## Frontend
 
 - This repo's frontend is implemented in Svelte, with the flowbite-svelte component library, styled with tailwind-css
-- Use Svelte 5 syntax (runes)
+- Use Svelte 5 syntax (runes, onclick handler prop is 'onclick', etc.)
 - Prefer using tailwind-css styling over raw css where possible
 - Prefer using flowbite-svelte components where appropriate (e.g. <Button> instead of <button>)
 - Do not use flowbite-svelte icons, use icons from the unplugin-icons package, e.g. `import PlayArrow from 'virtual:icons/ic/baseline-play-arrow';`; I use the 'Google Material Icons' library.

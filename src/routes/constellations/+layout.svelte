@@ -130,12 +130,7 @@
 	</div>
 
 	<main class="relative z-1 flex flex-auto items-center justify-center p-4">
-		<Canvas>
-			<Scene>
-				<Stars factor={30} depth={1000} speed={1} />
-				{@render children()}
-			</Scene>
-		</Canvas>
+		{@render children()}
 	</main>
 
 	<SpotifyPlayerBar

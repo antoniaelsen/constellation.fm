@@ -43,11 +43,9 @@ const addEdge = async (
 };
 
 const removeEdge = async (constellationId: string, edgeId: string): Promise<void> => {
-	const url = `/api/constellations/${constellationId}/edges`;
+	const url = `/api/constellations/${constellationId}/edges/${edgeId}`;
 	return apiFetch(url, {
-		method: 'DELETE',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ id: edgeId })
+		method: 'DELETE'
 	}).then((res) => res.json());
 };
 
@@ -115,8 +113,8 @@ export const useRemoveEdge = (constellationId: string) => {
 			// Optimistically update the constellation cache
 			queryClient.setQueryData(
 				['constellation', constellationId],
-				(oldData: Constellation | undefined): Constellation | undefined => {
-					if (!oldData) return oldData;
+				(oldData: Constellation | undefined): Constellation => {
+					if (!oldData) return oldData!;
 					return {
 						...oldData,
 						edges: oldData.edges.filter((edge) => edge.id !== edgeId)
