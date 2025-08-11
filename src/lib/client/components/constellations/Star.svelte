@@ -18,6 +18,8 @@
 		key: string;
 		metadata?: ETrackMetadata;
 		scale?: number;
+		nameplateTransform?: boolean;
+		nameplateScale?: number;
 		showNameplate?: boolean;
 		position?: [number, number, number];
 
@@ -34,6 +36,8 @@
 		key,
 		position = DEFAULT_POSITION,
 		scale = 1,
+		nameplateScale = 15,
+		nameplateTransform = true,
 		showNameplate = $bindable(true),
 		isActive = $bindable(false),
 		isSelected = false,
@@ -99,8 +103,8 @@
 	</T.Mesh>
 
 	{#if showNameplate && metadata}
-		<T.Group position={platePosition} quaternion={plateQuaternion} scale={10}>
-			<HTML transform={true}>
+		<T.Group position={platePosition} quaternion={plateQuaternion} scale={nameplateScale}>
+			<HTML transform={nameplateTransform}>
 				<div
 					onpointerenter={() => {
 						hovered = true;

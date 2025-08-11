@@ -1,10 +1,11 @@
 <script lang="ts">
 	import ConstellationDagre from '$lib/client/components/constellations/ConstellationDagre.svelte';
-	import type { Constellation, Star, Edge } from '$lib/shared/types/constellations';
+	import type { Star, Edge, EdgeAnonymous } from '$lib/shared/types/constellations';
 
 	interface Props {
 		activeNodeId: string | null;
-		constellation: Constellation;
+		edges: EdgeAnonymous[];
+		stars: Star[];
 		selectedNodeIds: string[];
 		showNameplates: boolean;
 		onStarButtonClick?: (star: Star) => void;
@@ -15,7 +16,8 @@
 
 	let {
 		activeNodeId,
-		constellation,
+		edges,
+		stars,
 		selectedNodeIds,
 		showNameplates,
 		onStarButtonClick,
@@ -27,7 +29,8 @@
 
 <ConstellationDagre
 	{activeNodeId}
-	{constellation}
+	{edges}
+	{stars}
 	{selectedNodeIds}
 	{showNameplates}
 	{onStarButtonClick}

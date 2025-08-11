@@ -2,7 +2,7 @@
 	import { T } from '@threlte/core';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
-	import type { Edge as IEdge } from '$lib/shared/types/constellations';
+	import type { EdgeAnonymous as IEdgeAnonymous } from '$lib/shared/types/constellations';
 	import * as THREE from 'three';
 
 	const SCALE_LINK = 0.5;
@@ -11,15 +11,16 @@
 	const COLOR_LINK_HOVER = 'red';
 
 	interface Props {
-		edge: IEdge;
+		edge: IEdgeAnonymous;
 		index: number;
+		isHovered: boolean;
+
 		linkWidth: number;
 		center: [number, number, number];
 		quaternion: [number, number, number, number];
 		length: number;
 		opacity: number;
-		isHovered: boolean;
-		onEdgeRemove?: (edge: IEdge) => void;
+		onEdgeRemove?: (edge: IEdgeAnonymous) => void;
 		onPointerEnter: () => void;
 		onPointerLeave: () => void;
 	}
@@ -56,6 +57,9 @@
 
 	$effect(() => {
 		if (isHovered) {
+			if (edge.id === undefined) {
+				return;
+			}
 			tcolor.target = COLOR_LINK_HOVER;
 		} else {
 			tcolor.target = COLOR_LINK_DEFAULT;
@@ -75,6 +79,10 @@
 	};
 
 	const handleClick = (event: IntersectionEvent) => {
+		if (edge.id === undefined) {
+			return;
+		}
+
 		const altKey = event.nativeEvent.altKey;
 		if (altKey && onEdgeRemove) {
 			onEdgeRemove(edge);

@@ -13,7 +13,7 @@
 	import { usePlaybackStart } from '$lib/client/api/spotify';
 	import Constellation from '$lib/client/components/constellations/Constellation.svelte';
 	import { playerState } from '$lib/client/stores/player';
-	import type { Star, Edge } from '$lib/shared/types/constellations';
+	import { type Star, type Edge, ConstellationEdgeMode } from '$lib/shared/types/constellations';
 	import { cameraStore } from '$lib/client/stores/camera';
 
 	const req = $derived(
@@ -23,12 +23,6 @@
 	const mPlay = usePlaybackStart();
 	const mAddEdge = $derived(useAddEdge($page.params.constellationId!));
 	const mRemoveEdge = $derived(useRemoveEdge($page.params.constellationId!));
-
-	const setControlsTarget = (position: THREE.Vector3) => {
-		const target = new THREE.Vector3(position.x, position.y, position.z);
-
-		untrack(() => ($cameraStore.targetPosition = target));
-	};
 
 	const getActiveNodeId = (stars: Star[], playerState: typeof $playerState) => {
 		const { current, next, previous } = playerState.window;
@@ -82,8 +76,23 @@
 		return null;
 	};
 
-	let activeNodeId = $derived(getActiveNodeId($req.data?.stars ?? [], $playerState));
-	let selectedNodeIds = $state<string[]>([]);
+	const onEdgeAdd = async (sourceId: string, targetId: string) => {
+		try {
+			await $mAddEdge.mutateAsync({ sourceId, targetId });
+			// Clear selection after successful edge creation
+			selectedNodeIds = [];
+		} catch (error) {
+			console.error('Failed to add edge:', error);
+		}
+	};
+
+	const onEdgeRemove = async (edge: Edge) => {
+		try {
+			await $mRemoveEdge.mutateAsync(edge.id);
+		} catch (error) {
+			console.error('Failed to remove edge:', error);
+		}
+	};
 
 	const onStarButtonClick = async (star: Star) => {
 		const { currentDevice } = $playerState;
@@ -128,23 +137,41 @@
 		}
 	};
 
-	const onEdgeAdd = async (sourceId: string, targetId: string) => {
-		try {
-			await $mAddEdge.mutateAsync({ sourceId, targetId });
-			// Clear selection after successful edge creation
-			selectedNodeIds = [];
-		} catch (error) {
-			console.error('Failed to add edge:', error);
-		}
+	const setControlsTarget = (position: THREE.Vector3) => {
+		const target = new THREE.Vector3(position.x, position.y, position.z);
+
+		untrack(() => ($cameraStore.targetPosition = target));
 	};
 
-	const onEdgeRemove = async (edge: Edge) => {
-		try {
-			await $mRemoveEdge.mutateAsync(edge.id);
-		} catch (error) {
-			console.error('Failed to remove edge:', error);
+	let activeNodeId = $derived(getActiveNodeId($req.data?.stars ?? [], $playerState));
+	let edgeMode = $state<ConstellationEdgeMode>(ConstellationEdgeMode.CONSTELLATION);
+	let selectedNodeIds = $state<string[]>([]);
+
+	let edgesProvider = $derived.by(() => {
+		const stars = $req.data?.stars ?? [];
+		const starMap = Object.fromEntries(stars.map((star) => [star.providerOrder, star]));
+
+		const providerOrderEdges = [];
+		for (let i = 0; i < stars.length - 1; i++) {
+			const a = starMap[i];
+			const b = starMap[i + 1];
+			if (!a || !b) {
+				return [];
+			}
+			providerOrderEdges.push({
+				sourceId: a.id,
+				targetId: b.id
+			});
 		}
-	};
+		return providerOrderEdges;
+	});
+
+	let edges = $derived.by(() => {
+		if (edgeMode === ConstellationEdgeMode.PROVIDER) {
+			return edgesProvider;
+		}
+		return $req.data?.edges ?? [];
+	});
 
 	const { scene } = useThrelte();
 
@@ -163,7 +190,8 @@
 {#if $req.data}
 	<Constellation
 		activeNodeId={`${activeNodeId}`}
-		constellation={$req.data}
+		{edges}
+		stars={$req.data.stars}
 		{selectedNodeIds}
 		showNameplates={true}
 		{onStarButtonClick}

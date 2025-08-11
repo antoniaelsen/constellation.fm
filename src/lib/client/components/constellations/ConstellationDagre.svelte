@@ -5,11 +5,9 @@
 
 	import { starKey } from '$lib/client/api/constellations';
 	import type {
-		Constellation,
-		Edge as IEdge,
-		Star as IStar
+		Star as IStar,
+		EdgeAnonymous as IEdgeAnonymous
 	} from '$lib/shared/types/constellations';
-	import type { Star as StarType } from '$lib/shared/types/constellations';
 	import Edge from './Edge.svelte';
 	import Star from './Star.svelte';
 
@@ -24,7 +22,7 @@
 	}
 
 	interface StarD3ForceNode extends D3ForceNode {
-		star: StarType;
+		star: IStar;
 	}
 
 	interface D3ForceLink {
@@ -35,7 +33,10 @@
 
 	interface Props {
 		activeNodeId: string | null;
-		constellation: Constellation;
+
+		edges: IEdgeAnonymous[];
+		stars: IStar[];
+
 		selectedNodeIds?: string[];
 		showNameplates?: boolean;
 
@@ -48,16 +49,16 @@
 		alphaTarget?: number;
 		velocityDecay?: number;
 
-		onStarButtonClick?: (star: StarType) => void;
-		onStarClick?: (star: StarType, event: IntersectionEvent) => void;
+		onStarButtonClick?: (star: IStar) => void;
+		onStarClick?: (star: IStar, event: IntersectionEvent) => void;
 		onEdgeAdd?: (sourceId: string, targetId: string) => void;
-		onEdgeRemove?: (edge: IEdge) => void;
+		onEdgeRemove?: (edge: IEdgeAnonymous) => void;
 	}
 
 	const {
-		constellation,
-
 		activeNodeId,
+		stars,
+		edges,
 		selectedNodeIds = [],
 		showNameplates,
 		onStarButtonClick,
@@ -102,10 +103,12 @@
 	$effect(() => {
 		if (!simulation || !linkForce) return;
 
-		const existingNodes = simulation.nodes();
-		const existingNodeMap = new Map(existingNodes.map((node) => [node.id, node]));
+		const existingNodes = simulation.nodes() as StarD3ForceNode[];
+		const existingNodeMap = new Map<string, StarD3ForceNode>(
+			existingNodes.map((node: StarD3ForceNode) => [node.star.id, node])
+		);
 
-		const nodes = constellation.stars.map((s: IStar, index: number) => {
+		const nodes = stars.map((s: IStar, index: number): Omit<StarD3ForceNode, 'x' | 'y' | 'z'> => {
 			const existingNode = existingNodeMap.get(s.id);
 			if (existingNode) {
 				return {
@@ -116,13 +119,12 @@
 			} else {
 				return {
 					star: s,
-					id: s.id,
 					index
 				};
 			}
 		});
 
-		const edges = constellation.edges.map((e: IEdge) => {
+		const links = edges.map((e: IEdgeAnonymous) => {
 			const source = nodes.find((n) => n.star.id === e.sourceId);
 			const target = nodes.find((n) => n.star.id === e.targetId);
 			return { source, target };
@@ -130,7 +132,7 @@
 
 		simulation.nodes(nodes);
 
-		linkForce.links(edges);
+		linkForce.links(links);
 
 		simulation.alphaDecay(alphaDecay).velocityDecay(velocityDecay).alpha(1).restart();
 	});
@@ -164,7 +166,7 @@
 				center: [center.x, center.y, center.z] as [number, number, number],
 				quaternion: quaternion.toArray() as [number, number, number, number],
 				length,
-				edge: constellation.edges[i]
+				edge: edges[i]
 			};
 		});
 	});
@@ -201,8 +203,8 @@
 		if (event.key === 'Enter' && selectedNodeIds.length === 2 && onEdgeAdd) {
 			const [sourceId, targetId] = selectedNodeIds;
 			// Check if edge already exists
-			const edgeExists = constellation.edges.some(
-				(edge) => edge.sourceId === sourceId && edge.targetId === targetId
+			const edgeExists = edges.some(
+				(edge: IEdgeAnonymous) => edge.sourceId === sourceId && edge.targetId === targetId
 			);
 			if (!edgeExists) {
 				onEdgeAdd(sourceId, targetId);
