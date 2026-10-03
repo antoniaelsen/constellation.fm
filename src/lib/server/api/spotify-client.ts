@@ -1,6 +1,7 @@
 import {
 	DefaultResponseDeserializer,
 	type AccessToken,
+	type AudioFeatures,
 	type ICachable,
 	type ICachingStrategy,
 	type IValidateResponses,
@@ -273,6 +274,141 @@ function createCachingFetch(cache: ICachingStrategy, tokens: AccessToken): typeo
 }
 
 const sharedCache = new LRUCache(1000);
+
+// Audio features cache - stores individual track features by track ID
+// This allows reassembling responses from cached tracks for any combination of track IDs
+interface AudioFeaturesCache {
+	[trackId: string]: {
+		features: AudioFeatures;
+		timestamp: number;
+	};
+}
+
+const AUDIO_FEATURES_CACHE_SIZE = 2048;
+const AUDIO_FEATURES_STALE_TIME_MS = 24 * 60 * 60 * 1000; // 1 day
+
+class AudioFeaturesCacheManager {
+	private cache: AudioFeaturesCache = {};
+	private accessOrder: string[] = [];
+
+	setCacheItem(trackId: string, features: AudioFeatures): void {
+		// Remove if already exists to update access order
+		if (this.cache[trackId]) {
+			this.accessOrder = this.accessOrder.filter((id) => id !== trackId);
+		} else if (this.accessOrder.length >= AUDIO_FEATURES_CACHE_SIZE) {
+			// Remove oldest entry
+			const oldestId = this.accessOrder.shift();
+			if (oldestId) {
+				delete this.cache[oldestId];
+			}
+		}
+
+		this.cache[trackId] = {
+			features,
+			timestamp: Date.now()
+		};
+		this.accessOrder.push(trackId);
+	}
+
+	getCacheItem(trackId: string): AudioFeatures | null {
+		const cached = this.cache[trackId];
+		if (!cached) {
+			return null;
+		}
+
+		const age = Date.now() - cached.timestamp;
+		if (age > AUDIO_FEATURES_STALE_TIME_MS) {
+			delete this.cache[trackId];
+			this.accessOrder = this.accessOrder.filter((id) => id !== trackId);
+			return null;
+		}
+
+		// Update access order
+		this.accessOrder = this.accessOrder.filter((id) => id !== trackId);
+		this.accessOrder.push(trackId);
+
+		return cached.features;
+	}
+
+	getMultipleFeatures(trackIds: string[]): { cached: AudioFeatures[]; missing: string[] } {
+		const cached: AudioFeatures[] = [];
+		const missing: string[] = [];
+
+		for (const trackId of trackIds) {
+			const cachedFeatures = this.getCacheItem(trackId);
+			if (cachedFeatures) {
+				cached.push(cachedFeatures);
+			} else {
+				missing.push(trackId);
+			}
+		}
+
+		return { cached, missing };
+	}
+}
+
+const audioFeaturesCache = new AudioFeaturesCacheManager();
+
+export async function getAudioFeatures(
+	trackIds: string[],
+	tokens: AccessToken
+): Promise<AudioFeatures[]> {
+	if (trackIds.length === 0) {
+		return [];
+	}
+
+	const { missing } = audioFeaturesCache.getMultipleFeatures(trackIds);
+	
+	if (missing.length === 0) {
+		// All tracks are cached, return in original order
+		return trackIds.map(id => audioFeaturesCache.getCacheItem(id)!);
+	}
+
+	// Fetch missing tracks in batches (Spotify API supports max 100 tracks per request)
+	const newFeatures: AudioFeatures[] = [];
+	const batchSize = 100;
+	
+	for (let i = 0; i < missing.length; i += batchSize) {
+		const batch = missing.slice(i, i + batchSize);
+		const batchUrl = `https://api.spotify.com/v1/audio-features?ids=${batch.join(',')}`;
+		
+		const response = await fetch(batchUrl, {
+			headers: {
+				Authorization: `Bearer ${tokens.access_token}`,
+				'Content-Type': 'application/json'
+			}
+		});
+
+		if (!response.ok) {
+			throw new Error(`Failed to fetch audio features: ${response.statusText}`);
+		}
+
+		const data = await response.json();
+		const batchFeatures = data.audio_features as (AudioFeatures | null)[];
+		
+		// Cache each result (even null results to avoid repeated requests)
+		batchFeatures.forEach((features, index) => {
+			const trackId = batch[index];
+			if (features) {
+				audioFeaturesCache.setCacheItem(trackId, features);
+				newFeatures.push(features);
+			}
+		});
+	}
+
+	// Combine cached and new features in original order
+	const result: AudioFeatures[] = [];
+	for (const trackId of trackIds) {
+		const cachedFeatures = audioFeaturesCache.getCacheItem(trackId);
+		if (cachedFeatures) {
+			result.push(cachedFeatures);
+		}
+		// Note: If features don't exist (null from API), we skip them
+		// This maintains the same behavior as the Spotify API
+	}
+
+	return result;
+}
 
 export function createSpotifyOptions(tokens: AccessToken): SdkOptions {
 	return {

@@ -6,7 +6,7 @@
 
 	import { page } from '$app/stores';
 	import { useConstellation, useAddEdge, useRemoveEdge } from '$lib/client/api/constellations';
-	import { usePlaybackStart } from '$lib/client/api/spotify';
+	import { usePlaybackStart, useAudioFeatures } from '$lib/client/api/spotify';
 	import ConstellationHoC from '$lib/client/components/constellations/ConstellationHoC.svelte';
 	import ConstellationToolPanel from '$lib/client/components/constellations/ConstellationToolPanel.svelte';
 	import Scene from '$lib/client/components/constellations/Scene.svelte';

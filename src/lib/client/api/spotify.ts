@@ -11,7 +11,7 @@ import {
 	type UseMutationOptions
 } from '@sveltestack/svelte-query';
 import { apiFetch } from './fetch';
-import { type Device, DeviceType } from '$lib/shared/types/music';
+import { type Device, DeviceType, type ETrackFeatures } from '$lib/shared/types/music';
 
 export const getAvailableDevices = async () => {
 	return apiFetch(`/api/spotify/me/player/devices`).then(async (res) => {
@@ -338,6 +338,45 @@ export const useTransferPlayback = (opts?: UseMutationOptions<void, unknown, str
 			opts?.onSuccess?.(data, variables, context);
 		}
 	});
+};
+
+export const getAudioFeatures = async (trackIds: string[]): Promise<Record<string, ETrackFeatures>> => {
+	if (trackIds.length === 0) {
+		return {};
+	}
+
+	const batchSize = 100;
+	const allFeaturesMap: Record<string, ETrackFeatures> = {};
+
+	// Process in batches of 100 (Spotify API limit)
+	for (let i = 0; i < trackIds.length; i += batchSize) {
+		const batch = trackIds.slice(i, i + batchSize);
+		const response = await apiFetch(`/api/spotify/audio-features?ids=${batch.join(',')}`);
+		
+		if (!response.ok) {
+			throw new Error(`Failed to get audio features: ${response.statusText}`);
+		}
+		
+		const data = await response.json();
+		Object.assign(allFeaturesMap, data.trackAudioFeaturesMap || {});
+	}
+
+	return allFeaturesMap;
+};
+
+export const useAudioFeatures = (
+	trackIds: string[],
+	opts?: QueryObserverOptions<Record<string, ETrackFeatures>>
+) => {
+	return useQuery(
+		['audio-features', trackIds],
+		() => getAudioFeatures(trackIds),
+		{
+			enabled: trackIds.length > 0,
+			staleTime: 24 * 60 * 60 * 1000, // 24 hours
+			...opts
+		}
+	);
 };
 
 export const useAllPlaylists = () => {
